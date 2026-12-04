@@ -1,0 +1,25 @@
+# Opcional (fora do kustomization): expõe o Swagger pelo Gateway.
+# kubectl apply -f k8s/swagger-route.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: payment-service-swagger
+  namespace: payment-service
+spec:
+  parentRefs:
+    - name: payment-service
+  rules:
+    - matches:
+        - path: {type: Exact, value: /swagger-ui.html}
+          method: GET
+        - path: {type: PathPrefix, value: /swagger-ui}
+          method: GET
+        - path: {type: PathPrefix, value: /v3/api-docs}
+          method: GET
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove: ["X-Forwarded-Proto"]
+      backendRefs:
+        - name: payment-service
+          port: 8082
