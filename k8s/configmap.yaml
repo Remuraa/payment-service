@@ -6,7 +6,7 @@ data:
   SERVER_PORT: "8082"
   SWAGGER_ENABLED: "true"
 
-  # O MySQL compartilhado roda no namespace order-service (ver ../infra/k8s)
-  DB_HOST: "mysql.order-service.svc.cluster.local"
+  # O MySQL compartilhado roda no namespace infra (ver ../infra/k8s)
+  DB_HOST: "mysql.infra.svc.cluster.local"
   DB_PORT: "3306"
   DB_NAME: "payment_db"

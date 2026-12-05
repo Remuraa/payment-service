@@ -32,7 +32,7 @@ cp .env.example .env     # preencha DB_USERNAME e DB_PASSWORD
 
 ## Kubernetes
 
-Mesmo modelo do `order-service`: Envoy Gateway (Gateway API) na frente, *least request* entre os pods, só `/api/v1/payments` exposto (NodePort **32002**; o order-service usa 32001). O MySQL é o compartilhado de `../infra/k8s`, que roda no namespace `order-service`; o app o acessa por `mysql.order-service.svc.cluster.local`.
+Mesmo modelo do `order-service`: os dois rodam no namespace `apps` e usam o mesmo Gateway (`../infra/k8s/apps`, NodePort **32001**), com *least request* entre os pods. Daqui só `/api/v1/payments` é exposto. O MySQL é o compartilhado de `../infra/k8s`, que roda no namespace `infra`; o app o acessa por `mysql.infra.svc.cluster.local`.
 
 Pré-requisito: Envoy Gateway, a GatewayClass e a infra já aplicados (ver README do `order-service`).
 
@@ -44,7 +44,7 @@ minikube image load payment-service:0.0.1-SNAPSHOT
 
 # 2. database payment_db (uma vez só; o MySQL do cluster só cria o order_db).
 #    Troque <usuario> pelo DB_USERNAME do k8s/secret.env.
-kubectl -n order-service exec -it mysql-0 -- sh -c \
+kubectl -n infra exec -it mysql-0 -- sh -c \
   'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS payment_db; GRANT ALL ON payment_db.* TO \`<usuario>\`@\`%\`;"'
 
 # 3. aplicação
@@ -54,7 +54,7 @@ kubectl apply -f k8s/swagger-route.yaml    # opcional: Swagger pelo Gateway
 
 # no minikube, em outro terminal, para o Gateway receber um IP
 minikube tunnel
-kubectl -n payment-service get gateway payment-service   # coluna ADDRESS
+kubectl -n apps get gateway apps   # coluna ADDRESS
 ```
 
-O `ServiceMonitor` e o dashboard do Grafana (`k8s/grafana-dashboard.yaml`) seguem os do order-service, filtrando por `namespace="payment-service"`.
+O `ServiceMonitor` e o dashboard do Grafana (`k8s/grafana-dashboard.yaml`) seguem os do order-service, filtrando por `namespace="apps"` e `job="payment-service"`.

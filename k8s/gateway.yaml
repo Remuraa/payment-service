@@ -1,22 +1,3 @@
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: payment-service
-spec:
-  gatewayClassName: envoy
-  infrastructure:
-    parametersRef:
-      group: gateway.envoyproxy.io
-      kind: EnvoyProxy
-      name: payment-service
-  listeners:
-    - name: http
-      protocol: HTTP
-      port: 80
-      allowedRoutes:
-        namespaces:
-          from: Same
----
 # Só /api/v1/payments é exposto: /actuator e o Swagger continuam internos.
 # Por enquanto a API só tem leitura (GET), então basta uma rota com retry.
 # Quando entrarem rotas de escrita, crie uma HTTPRoute separada sem retry (como no order-service).
@@ -26,7 +7,7 @@ metadata:
   name: payment-service-read
 spec:
   parentRefs:
-    - name: payment-service
+    - name: apps   # Gateway compartilhado (../infra/k8s/apps)
   rules:
     - matches:
         - path: {type: PathPrefix, value: /api/v1/payments}
@@ -51,20 +32,3 @@ spec:
     retryOn:
       triggers: ["connect-failure", "retriable-status-codes"]
       httpStatusCodes: [503]
----
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: EnvoyProxy
-metadata:
-  name: payment-service
-spec:
-  provider:
-    type: Kubernetes
-    kubernetes:
-      envoyService:
-        patch:
-          type: StrategicMerge
-          value:
-            spec:
-              ports:
-                - port: 80
-                  nodePort: 32002   # o order-service usa 32001

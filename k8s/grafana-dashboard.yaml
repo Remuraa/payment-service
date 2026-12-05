@@ -92,7 +92,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(up{namespace=\"payment-service\",job=\"payment-service\"})",
+              "expr": "sum(up{namespace=\"apps\",job=\"payment-service\"})",
               "legendFormat": "Réplicas coletadas (UP)",
               "instant": true,
               "range": false
@@ -144,7 +144,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
               "legendFormat": "Requisições por segundo",
               "instant": true,
               "range": false
@@ -196,7 +196,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "100 * (sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
+              "expr": "100 * (sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
               "legendFormat": "Taxa de erros 5xx",
               "instant": true,
               "range": false
@@ -248,7 +248,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max(histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))) >= 0)",
+              "expr": "max(histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))) >= 0)",
               "legendFormat": "p95 da rota mais lenta",
               "instant": true,
               "range": false
@@ -311,7 +311,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
               "legendFormat": "Requisições por segundo"
             }
           ]
@@ -372,7 +372,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "100 * (sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
+              "expr": "100 * (sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m]))",
               "legendFormat": "Taxa de erros 5xx"
             }
           ]
@@ -432,7 +432,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{namespace=\"payment-service\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m])))",
+              "expr": "histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{namespace=\"apps\",job=\"payment-service\",uri!~\"/actuator.*\"}[5m])))",
               "legendFormat": "{{method}} {{uri}}"
             }
           ]
@@ -492,7 +492,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (pod) (jvm_memory_used_bytes{namespace=\"payment-service\",job=\"payment-service\",area=\"heap\"})",
+              "expr": "sum by (pod) (jvm_memory_used_bytes{namespace=\"apps\",job=\"payment-service\",area=\"heap\"})",
               "legendFormat": "{{pod}}"
             }
           ]
@@ -553,7 +553,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "100 * sum by (pod) (jvm_memory_used_bytes{namespace=\"payment-service\",job=\"payment-service\",area=\"heap\"}) / sum by (pod) (jvm_memory_max_bytes{namespace=\"payment-service\",job=\"payment-service\",area=\"heap\"} > 0)",
+              "expr": "100 * sum by (pod) (jvm_memory_used_bytes{namespace=\"apps\",job=\"payment-service\",area=\"heap\"}) / sum by (pod) (jvm_memory_max_bytes{namespace=\"apps\",job=\"payment-service\",area=\"heap\"} > 0)",
               "legendFormat": "{{pod}}"
             }
           ]

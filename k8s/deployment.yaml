@@ -27,7 +27,7 @@ spec:
         # Espera o MySQL aceitar conexões antes de subir o app (o Flyway roda no startup)
         - name: wait-for-mysql
           image: busybox:1.36
-          command: ["sh", "-c", "until nc -z mysql.order-service.svc.cluster.local 3306; do echo 'aguardando mysql...'; sleep 2; done"]
+          command: ["sh", "-c", "until nc -z mysql.infra.svc.cluster.local 3306; do echo 'aguardando mysql...'; sleep 2; done"]
       containers:
         - name: payment-service
           image: payment-service:0.0.1-SNAPSHOT
