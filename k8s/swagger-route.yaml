@@ -1,5 +1,10 @@
-# Opcional (fora do kustomization): expõe o Swagger pelo Gateway.
+# Opcional (fora do kustomization): expõe o Swagger pelo Gateway em /payment-service/swagger-ui.html
 # kubectl apply -f k8s/swagger-route.yaml
+#
+# O prefixo /payment-service evita conflito com o Swagger do order-service no mesmo Gateway.
+# O Gateway remove o prefixo antes de chegar no app e envia X-Forwarded-Prefix; com
+# SERVER_FORWARD_HEADERS_STRATEGY=framework (configmap) o springdoc monta os links da UI
+# e a URL do "Try it out" já com o prefixo.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -8,18 +13,73 @@ metadata:
 spec:
   parentRefs:
     - name: apps
+      sectionName: https   # só HTTPS; o HTTP redireciona (rota abaixo)
   rules:
     - matches:
-        - path: {type: Exact, value: /swagger-ui.html}
-          method: GET
-        - path: {type: PathPrefix, value: /swagger-ui}
-          method: GET
-        - path: {type: PathPrefix, value: /v3/api-docs}
+        - path: {type: Exact, value: /payment-service/swagger-ui.html}
           method: GET
       filters:
-        - type: RequestHeaderModifier
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplaceFullPath, replaceFullPath: /swagger-ui.html}
+        - &forwarded
+          type: RequestHeaderModifier
           requestHeaderModifier:
-            remove: ["X-Forwarded-Proto"]
-      backendRefs:
-        - name: apps
+            set:
+              - {name: X-Forwarded-Prefix, value: /payment-service}
+              # NodePort do listener https: sem isso o springdoc monta a URL do "Try it out" sem a porta
+              - {name: X-Forwarded-Port, value: "32443"}
+            # X-Forwarded-Proto vem do Envoy (http ou https): o "Try it out" usa o mesmo esquema da página
+      backendRefs: &backend
+        - name: payment-service
           port: 8082
+    - matches:
+        - path: {type: PathPrefix, value: /payment-service/swagger-ui}
+          method: GET
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /swagger-ui}
+        - *forwarded
+      backendRefs: *backend
+    - matches:
+        - path: {type: PathPrefix, value: /payment-service/v3/api-docs}
+          method: GET
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /v3/api-docs}
+        - *forwarded
+      backendRefs: *backend
+    # "Try it out" do Swagger: chama a API pelo mesmo prefixo (só leitura, como a rota principal)
+    - matches:
+        - path: {type: PathPrefix, value: /payment-service/api/v1/payments}
+          method: GET
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: {type: ReplacePrefixMatch, replacePrefixMatch: /api/v1/payments}
+        - *forwarded
+      backendRefs: *backend
+---
+# Swagger aberto por HTTP (NodePort 32001, pelo IP ou pelo nome) é redirecionado para
+# https://uemurabr.duckdns.org:32443 (o listener https só atende esse nome)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: payment-service-swagger-https-redirect
+  namespace: apps
+spec:
+  parentRefs:
+    - name: apps
+      sectionName: http
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /payment-service}
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: uemurabr.duckdns.org
+            port: 32443
+            statusCode: 301

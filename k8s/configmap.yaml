@@ -5,6 +5,8 @@ metadata:
 data:
   SERVER_PORT: "8082"
   SWAGGER_ENABLED: "true"
+  # Respeita X-Forwarded-* do Gateway (ex.: X-Forwarded-Prefix do Swagger em k8s/swagger-route.yaml)
+  SERVER_FORWARD_HEADERS_STRATEGY: "framework"
 
   # O MySQL compartilhado roda no namespace infra (ver ../infra/k8s)
   DB_HOST: "mysql.infra.svc.cluster.local"
